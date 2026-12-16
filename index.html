@@ -867,6 +867,70 @@ input[type="file"]{display:none;}
   .backup-banner > div{flex:1 1 calc(100% - 40px)!important;}
   .backup-banner .btn{flex:1 1 40%;}
 }
+
+/* ==========================================================================
+   Phone fit: keep everything clear of the notch / status bar, the home
+   indicator, the Safari toolbar and the bottom tab bar.
+   env(safe-area-inset-*) is 0 on desktop and in a normal browser tab, so
+   these rules only add space where the phone actually covers the screen.
+   ========================================================================== */
+body{height:100dvh;min-height:100dvh;}
+.topbar{padding-top:calc(var(--sp-4) + env(safe-area-inset-top));padding-right:calc(var(--sp-6) + env(safe-area-inset-right));}
+.content{padding-right:calc(var(--sp-6) + env(safe-area-inset-right));}
+.sidebar{margin-left:calc(var(--sp-3) + env(safe-area-inset-left));}
+.overlay,.cal-detail-overlay{padding-top:calc(var(--sp-8) + env(safe-area-inset-top));padding-bottom:calc(var(--sp-8) + env(safe-area-inset-bottom));}
+.kb-overlay,#withdrawal-modal{padding:calc(var(--sp-4) + env(safe-area-inset-top)) calc(var(--sp-4) + env(safe-area-inset-right)) calc(var(--sp-4) + env(safe-area-inset-bottom)) calc(var(--sp-4) + env(safe-area-inset-left));}
+.kb-panel{max-height:calc(100dvh - var(--sp-8) - env(safe-area-inset-top) - env(safe-area-inset-bottom));}
+.cal-detail-box{max-height:calc(100dvh - 2 * var(--sp-8) - env(safe-area-inset-top) - env(safe-area-inset-bottom));}
+.lightbox-close{top:calc(var(--sp-6) + env(safe-area-inset-top));right:calc(var(--sp-6) + env(safe-area-inset-right));}
+.lightbox img{max-height:calc(92dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));}
+.cal-legend{display:flex;flex-wrap:wrap;gap:var(--sp-2) var(--sp-4);margin-top:14px;font-size:12px;font-family:var(--font-mono);color:var(--text-2);}
+.cal-legend span{white-space:nowrap;}
+.pnl-short{display:none;}
+@media (max-width:860px){
+  .topbar{padding:calc(var(--sp-3) + env(safe-area-inset-top)) calc(var(--sp-4) + env(safe-area-inset-right)) var(--sp-3) var(--sp-4);}
+  .content{padding-right:calc(var(--sp-4) + env(safe-area-inset-right));}
+}
+@media (max-width:640px){
+  .sidebar{margin:0;left:calc(var(--sp-2) + env(safe-area-inset-left));right:calc(var(--sp-2) + env(safe-area-inset-right));}
+  .topbar{padding:calc(var(--sp-2) + env(safe-area-inset-top)) calc(var(--sp-4) + env(safe-area-inset-right)) var(--sp-2) calc(var(--sp-4) + env(safe-area-inset-left));}
+  .content{padding-left:calc(var(--sp-4) + env(safe-area-inset-left));padding-right:calc(var(--sp-4) + env(safe-area-inset-right));}
+  /* bottom tab bar: labels stay on one line even on a 320px phone */
+  .nav{padding:var(--sp-1);}
+  .nav-item{min-width:0;}
+  .nav-item-label{white-space:nowrap;overflow:hidden;max-width:100%;}
+  /* full-screen sheets: header clears the status bar, last line clears the home indicator */
+  #trade-modal .modal-header,#detail-overlay .modal-header{padding-top:calc(var(--sp-3) + env(safe-area-inset-top));}
+  #detail-overlay .modal-body{padding-bottom:calc(var(--sp-6) + env(safe-area-inset-bottom));}
+  .overlay,.cal-detail-overlay{padding:calc(var(--sp-4) + env(safe-area-inset-top)) var(--sp-4) calc(var(--sp-4) + env(safe-area-inset-bottom));}
+  #trade-modal,#detail-overlay{padding:0;}
+  .cal-detail-box{max-height:calc(100dvh - 2 * var(--sp-4) - env(safe-area-inset-top) - env(safe-area-inset-bottom));}
+  /* trade detail header: name + badges on the left, close in the corner, Edit / Delete as a full-width row */
+  #detail-overlay .modal-header{flex-wrap:wrap;padding-right:64px;}
+  #detail-overlay .modal-title{flex:1 1 100%;min-width:0;}
+  #detail-overlay .modal-header > div:last-child{flex:1 1 100%;margin-right:-48px;}
+  #detail-overlay .modal-header > div:last-child .btn{flex:1;}
+  #detail-overlay .modal-close{position:absolute;top:calc(var(--sp-3) + env(safe-area-inset-top));right:var(--sp-4);}
+  /* charts page switches: all options visible, no sideways overflow */
+  .chart-controls > div:not(.tab-group){display:none;}
+  .chart-controls .tab-group{display:flex;width:100%;}
+  .chart-controls .tab-btn{flex:1 1 0;min-width:0;justify-content:center;text-align:center;white-space:normal;padding:var(--sp-1) var(--sp-2);}
+  /* calendar: short amounts and weekday names so nothing gets cut off */
+  .cal-weekday .en{display:none;}
+  .cal-day-pnl{font-size:11px;letter-spacing:-0.02em;text-overflow:clip;}
+  .cal-day-pnl .pnl-full{display:none;}
+  .cal-day-pnl .pnl-short{display:inline;}
+  .lightbox-close{top:calc(var(--sp-4) + env(safe-area-inset-top));right:calc(var(--sp-4) + env(safe-area-inset-right));}
+  .hero-value{font-size:clamp(34px,12vw,48px);}
+  #withdrawal-modal > div > div:last-child{flex-wrap:wrap;}
+  #withdrawal-modal > div > div:last-child .btn{flex:1 1 auto;}
+}
+@media (max-width:380px){
+  .stat-value{font-size:var(--fs-xl);line-height:var(--lh-xl);}
+  .kpi-grid .stat-value[style*="24px"]{font-size:var(--fs-xl)!important;}
+  .nav-item-label{font-size:11px;}
+  .nav-item svg{width:18px;height:18px;}
+}
 </style>
 </head>
 <body>
@@ -1099,11 +1163,11 @@ input[type="file"]{display:none;}
               <div class="cal-nav-btn" onclick="calNext()">›</div>
             </div>
             <div class="cal-grid" id="cal-weekdays">
-              <div class="cal-weekday">日 Sun</div><div class="cal-weekday">一 Mon</div><div class="cal-weekday">二 Tue</div>
-              <div class="cal-weekday">三 Wed</div><div class="cal-weekday">四 Thu</div><div class="cal-weekday">五 Fri</div><div class="cal-weekday">六 Sat</div>
+              <div class="cal-weekday">日<span class="en">Sun</span></div><div class="cal-weekday">一<span class="en">Mon</span></div><div class="cal-weekday">二<span class="en">Tue</span></div>
+              <div class="cal-weekday">三<span class="en">Wed</span></div><div class="cal-weekday">四<span class="en">Thu</span></div><div class="cal-weekday">五<span class="en">Fri</span></div><div class="cal-weekday">六<span class="en">Sat</span></div>
             </div>
             <div class="cal-grid" id="cal-grid" style="margin-top:4px;"></div>
-            <div style="display:flex;gap:16px;margin-top:14px;font-size:12px;font-family:var(--font-mono);color:var(--text-2);">
+            <div class="cal-legend">
               <span style="color:var(--green);">■ 盈利 Win</span><span style="color:var(--red);">■ 亏损 Loss</span>
               <span style="color:var(--accent);">■ 混合 Mixed</span><span style="color:var(--text-3);">□ 无交易 No trades</span>
             </div>
@@ -3182,6 +3246,8 @@ function updatePerformanceFilterOptions() { const set=(id,values,label)=>{const 
 function insightCard(title, item, mode='best') { if(!item)return `<div class="panel"><div class="panel-body insight-empty"><div class="stat-label">${title}</div><div class="empty-sub">暂无数据 No data</div></div></div>`; const s=item.stats;return `<div class="panel insight-card"><div class="panel-body"><div class="stat-label">${title}</div><div class="insight-name">${escHtml(item.name)}</div><div class="insight-metric ${s.pnl>=0?'pnl-pos':'pnl-neg'}">${formatPnl(s.pnl)}</div><div class="stat-sub">${item.items.length} 笔 trades · 胜率 ${(s.winRate*100).toFixed(0)}% · ${s.avgR===null?'—':(s.avgR>=0?'+':'')+s.avgR.toFixed(2)+'R'}</div></div></div>`; }
 // ----- Dashboard (v9): hero card, ticker tape and month heatmap; numbers count up when they change -----
 const dashAnim = { counts: {}, heroKey: '', ticker: '' };
+// Compact amount for tight phone calendar cells: +320, -1.2k, +12k.
+function shortPnl(n) { if(!n) return '—'; const a=Math.abs(n), sign=n>0?'+':'-'; if(a<1000) return sign+Math.round(a); const k=a/1000; return sign+(k<10?k.toFixed(1).replace(/\.0$/,''):Math.round(k))+'k'; }
 function fmtMoney(n) { return (n > 0 ? '+' : n < 0 ? '−' : '') + Math.abs(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
 const DASH_FORMATS = {
   int: v => String(Math.round(v)),
@@ -3364,7 +3430,7 @@ async function clearAll(btn){
 }
 function performanceStats(list=getFilteredTrades()){const ordered=[...list].filter(t=>t.pnl!==undefined&&t.pnl!=='').sort((a,b)=>tradeDate(a).localeCompare(tradeDate(b))||String(a.entryTime||'').localeCompare(String(b.entryTime||''))),wins=ordered.filter(t=>numeric(t.pnl)>0),losses=ordered.filter(t=>numeric(t.pnl)<0),pnl=ordered.reduce((s,t)=>s+numeric(t.pnl),0),grossWin=wins.reduce((s,t)=>s+numeric(t.pnl),0),grossLoss=Math.abs(losses.reduce((s,t)=>s+numeric(t.pnl),0)),rValues=ordered.map(getR).filter(v=>v!==null),totalR=rValues.reduce((s,v)=>s+v,0);let equity=0,peak=0,maxDD=0,currentDD=0,rEquity=0,rPeak=0,maxDDR=0,ddStart='',longestDD=0,maxWin=0,maxLoss=0,run=0,runType='',currentRun=0,currentType='';ordered.forEach(t=>{const p=numeric(t.pnl),r=getR(t),date=tradeDate(t);equity+=p;peak=Math.max(peak,equity);currentDD=peak-equity;maxDD=Math.max(maxDD,currentDD);if(currentDD>0){if(!ddStart)ddStart=date;if(ddStart&&date){const days=Math.max(1,Math.round((new Date(date+'T12:00:00')-new Date(ddStart+'T12:00:00'))/86400000)+1);longestDD=Math.max(longestDD,days);}}else ddStart='';if(r!==null){rEquity+=r;rPeak=Math.max(rPeak,rEquity);maxDDR=Math.max(maxDDR,rPeak-rEquity);}const type=p>0?'win':p<0?'loss':'';if(type&&type===runType)run++;else{run=type?1:0;runType=type;}if(type==='win')maxWin=Math.max(maxWin,run);if(type==='loss')maxLoss=Math.max(maxLoss,run);currentRun=run;currentType=runType;});const avgScoreItems=ordered.filter(t=>t.score!==undefined&&Number.isFinite(numeric(t.score)));return {ordered,wins,losses,pnl,grossWin,grossLoss,winRate:ordered.length?wins.length/ordered.length:0,profitFactor:grossLoss?grossWin/grossLoss:(grossWin?'∞':null),expectancy:ordered.length?pnl/ordered.length:null,rValues,totalR,avgR:rValues.length?totalR/rValues.length:null,bestR:rValues.length?Math.max(...rValues):null,worstR:rValues.length?Math.min(...rValues):null,maxDD,currentDD,maxDDR,longestDD,maxWin,maxLoss,currentRun,currentType,avgScore:avgScoreItems.length?avgScoreItems.reduce((s,t)=>s+numeric(t.score),0)/avgScoreItems.length:null};}
 function renderDashChart(){const data=chartDataFrom(getFilteredTrades(),dashChartPeriod),container=document.getElementById('dash-chart-body');if(!data.some(d=>d.count)){container.innerHTML='<div class="empty-sub" style="padding:18px 0;">暂无图表数据 · No chart data</div>';return;}const maxV=Math.max(...data.map(d=>Math.abs(d.pnl)),1);container.innerHTML=`<div style="display:flex;align-items:flex-end;gap:4px;height:90px;overflow-x:auto;padding-bottom:4px;">${data.map(d=>{const h=d.count?Math.max(3,Math.round(Math.abs(d.pnl)/maxV*80)):0;return `<div style="display:flex;flex-direction:column;align-items:center;gap:4px;flex:1 0 28px;"><div style="width:100%;border-radius:3px 3px 0 0;height:${h}px;background:${d.pnl>=0?'var(--up-mark)':'var(--down-mark)'}" title="${d.label}: ${formatPnl(d.pnl)}"></div><div style="font-size:12px;color:var(--text-3);font-family:var(--font-mono);white-space:nowrap;">${d.label}</div></div>`}).join('')}</div><div style="display:flex;gap:16px;margin-top:10px;font-size:12px;font-family:var(--font-mono);color:var(--text-2);"><span style="color:var(--green);">■ 盈利 Profit</span><span style="color:var(--red);">■ 亏损 Loss</span></div>`;}
-function renderCalendar(){const monthNames=['一月','二月','三月','四月','五月','六月','七月','八月','九月','十月','十一月','十二月'],active=getFilteredTrades(),dayMap={};document.getElementById('cal-month-label').textContent=calYear+' · '+monthNames[calMonth]+' '+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][calMonth];active.forEach(t=>{const date=tradeDate(t);if(date.slice(0,7)!==`${calYear}-${String(calMonth+1).padStart(2,'0')}`)return;(dayMap[date]||=[]).push(t);});const firstDay=new Date(calYear,calMonth,1).getDay(),days=new Date(calYear,calMonth+1,0).getDate(),today=localDateString();let html='';for(let i=0;i<firstDay;i++)html+='<div class="cal-day cal-empty"></div>';for(let d=1;d<=days;d++){const date=`${calYear}-${String(calMonth+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`,items=dayMap[date]||[],pnl=items.reduce((s,t)=>s+numeric(t.pnl),0),hasWin=items.some(t=>numeric(t.pnl)>0),hasLoss=items.some(t=>numeric(t.pnl)<0);let cls='cal-day'+(date===today?' cal-today':'');if(items.length)cls+=hasWin&&hasLoss?' cal-mixed':hasWin?' cal-win':hasLoss?' cal-loss':'';html+=`<div class="${cls}" onclick="openCalDay('${date}')" tabindex="${items.length?0:-1}" role="button"><div class="cal-day-num">${d}</div>${items.length?`<div class="cal-day-pnl ${pnl>=0?'pos':'neg'}">${formatPnl(pnl)}</div><div class="cal-day-count">${items.length} 笔</div>`:''}</div>`;}document.getElementById('cal-grid').innerHTML=html;}
+function renderCalendar(){const monthNames=['一月','二月','三月','四月','五月','六月','七月','八月','九月','十月','十一月','十二月'],active=getFilteredTrades(),dayMap={};document.getElementById('cal-month-label').textContent=calYear+' · '+monthNames[calMonth]+' '+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][calMonth];active.forEach(t=>{const date=tradeDate(t);if(date.slice(0,7)!==`${calYear}-${String(calMonth+1).padStart(2,'0')}`)return;(dayMap[date]||=[]).push(t);});const firstDay=new Date(calYear,calMonth,1).getDay(),days=new Date(calYear,calMonth+1,0).getDate(),today=localDateString();let html='';for(let i=0;i<firstDay;i++)html+='<div class="cal-day cal-empty"></div>';for(let d=1;d<=days;d++){const date=`${calYear}-${String(calMonth+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`,items=dayMap[date]||[],pnl=items.reduce((s,t)=>s+numeric(t.pnl),0),hasWin=items.some(t=>numeric(t.pnl)>0),hasLoss=items.some(t=>numeric(t.pnl)<0);let cls='cal-day'+(date===today?' cal-today':'');if(items.length)cls+=hasWin&&hasLoss?' cal-mixed':hasWin?' cal-win':hasLoss?' cal-loss':'';html+=`<div class="${cls}" onclick="openCalDay('${date}')" tabindex="${items.length?0:-1}" role="button"><div class="cal-day-num">${d}</div>${items.length?`<div class="cal-day-pnl ${pnl>=0?'pos':'neg'}" title="${formatPnl(pnl)}"><span class="pnl-full">${formatPnl(pnl)}</span><span class="pnl-short">${shortPnl(pnl)}</span></div><div class="cal-day-count">${items.length} 笔</div>`:''}</div>`;}document.getElementById('cal-grid').innerHTML=html;}
 function openCalDay(dateStr){const dayTrades=getFilteredTrades().filter(t=>tradeDate(t)===dateStr);if(!dayTrades.length)return;const d=new Date(dateStr+'T12:00:00'),pnl=dayTrades.reduce((s,t)=>s+numeric(t.pnl),0);document.getElementById('cal-detail-title').textContent=`${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日 — ${dayTrades.length}笔`;document.getElementById('cal-detail-body').innerHTML=`<div style="padding:12px 22px 4px;font-family:var(--font-mono);font-size:14px;" class="${pnl>=0?'pnl-pos':'pnl-neg'}">当日总盈亏 Day P&L：${formatPnl(pnl)}</div>`+dayTrades.map(tradeRowHtml).join('');document.getElementById('cal-detail-overlay').classList.add('open');}
 // ===== KEYBOARD ACTIVATION FOR role="button" ELEMENTS =====
 document.addEventListener('keydown', e => {
@@ -3525,6 +3591,7 @@ let chartResizeTimer=null;
 window.addEventListener('resize',()=>{ clearTimeout(chartResizeTimer); chartResizeTimer=setTimeout(()=>{ if(document.getElementById('page-charts').classList.contains('active')) renderChartsPage(); },150); });
 
 // ===== START =====
+document.body.appendChild(document.getElementById('withdrawal-modal')); // lift out of .main so it sits above the phone tab bar
 enhanceA11y(document); linkFieldLabels();
 load();
 // Offline support once installed from a website (a local file can't register a service worker).
