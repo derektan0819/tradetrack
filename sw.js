@@ -1,5 +1,5 @@
 // TradeLog service worker: network first so updates show up right away; the cached copy keeps the app opening offline.
-const CACHE = 'tradelog-v2';
+const CACHE = 'tradelog-v3';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png',
   'fonts/sora-latin-400-normal.woff2', 'fonts/sora-latin-500-normal.woff2', 'fonts/sora-latin-600-normal.woff2', 'fonts/sora-latin-700-normal.woff2'];
 // On a weak signal the network can hang for a long time: after this many ms, open the saved copy instead.
@@ -26,12 +26,14 @@ self.addEventListener('fetch', event => {
       if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(cache => cache.put(req, copy)); }
       return res;
     });
-  const fallback = () => caches.match(req).then(hit => hit || caches.match('index.html')).then(r => r || Response.error());
+  // Opening the app with ?quick=1 (home-screen shortcut) uses the same saved page.
+  const opts = req.mode === 'navigate' ? { ignoreSearch: true } : undefined;
+  const fallback = () => caches.match(req, opts).then(hit => hit || caches.match('index.html')).then(r => r || Response.error());
   event.respondWith(new Promise(resolve => {
     let done = false;
     const finish = r => { if (!done) { done = true; resolve(r); } };
     // Slow network: use the cached copy if there is one, otherwise keep waiting for the network.
-    const timer = setTimeout(() => caches.match(req).then(hit => { if (hit) finish(hit); }), NETWORK_TIMEOUT);
+    const timer = setTimeout(() => caches.match(req, opts).then(hit => { if (hit) finish(hit); }), NETWORK_TIMEOUT);
     network.then(r => { clearTimeout(timer); finish(r); })
       .catch(() => { clearTimeout(timer); fallback().then(finish); });
   }));
