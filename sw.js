@@ -1,5 +1,5 @@
 // TradeLog service worker: network first so updates show up right away; the cached copy keeps the app opening offline.
-const CACHE = 'tradelog-v3';
+const CACHE = 'tradelog-v4';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png',
   'fonts/sora-latin-400-normal.woff2', 'fonts/sora-latin-500-normal.woff2', 'fonts/sora-latin-600-normal.woff2', 'fonts/sora-latin-700-normal.woff2'];
 // On a weak signal the network can hang for a long time: after this many ms, open the saved copy instead.
