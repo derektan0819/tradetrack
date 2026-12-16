@@ -453,7 +453,8 @@ input[type="file"]{display:none;}
 .kpi-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:var(--sp-3);margin-bottom:var(--sp-4);}
 .chart-row{display:grid;gap:var(--sp-4);margin-bottom:var(--sp-4);}
 .chart-row-a{grid-template-columns:1fr 1fr;}
-.chart-row-b{grid-template-columns:1fr 1.6fr 1fr;}
+.chart-row-b{grid-template-columns:0.8fr 1.2fr 1.2fr;}
+.chart-row-fold{grid-template-columns:1.4fr 1fr;}
 .chart-row-c{grid-template-columns:1fr 1fr;}
 .chart-row > .panel{min-width:0;}
 .chart-wrap{width:100%;overflow:hidden;}
@@ -1005,7 +1006,7 @@ body{height:100dvh;min-height:100dvh;}
 .more-fold[open] > summary{border-bottom:1px solid var(--border);border-radius:var(--radius-lg) var(--radius-lg) 0 0;}
 .more-fold > .status-grid{margin:var(--sp-4);}
 .more-fold > .insight-grid{margin:0 var(--sp-4) var(--sp-4);}
-#chart-tables > .panel{margin:var(--sp-4)!important;}
+#chart-tables > .panel,#chart-tables > .chart-row{margin:var(--sp-4)!important;}
 #performance-analysis:empty{display:none;}
 /* trade form folds */
 .form-fold{border:1px dashed var(--border-md);border-radius:var(--radius);margin-top:var(--sp-3);}
@@ -1063,6 +1064,27 @@ body{height:100dvh;min-height:100dvh;}
   #trades-table .sym-thumb:not(:has(img)){display:none;}
   #trades-summary-bar{flex-wrap:wrap;gap:var(--sp-1) var(--sp-3);padding:var(--sp-2) var(--sp-4)!important;}
 }
+@media (max-width:960px){ .chart-row-fold{grid-template-columns:1fr;} }
+/* ---------- Nav: 3 pages + 更多 ---------- */
+.nav{display:flex;flex-direction:column;gap:2px;padding-top:var(--sp-4);}
+.nav-more-btn{order:1;}
+.nav-more-menu{order:2;display:none;flex-direction:column;gap:2px;margin-left:var(--sp-3);padding-left:var(--sp-2);border-left:1px solid var(--border);}
+.nav.more-open .nav-more-menu{display:flex;}
+.nav-more-btn::after{content:'';margin-left:auto;width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateY(-2px) rotate(45deg);opacity:.6;transition:transform var(--dur) var(--ease);}
+.nav.more-open .nav-more-btn::after{transform:translateY(2px) rotate(-135deg);}
+@media (min-width:641px){ .nav-more-menu:has(.nav-item.active){display:flex;} }
+@media (max-width:860px) and (min-width:641px){ .nav-more-btn::after{display:none;} .nav-more-menu{margin-left:0;padding-left:0;border-left:0;border-top:1px solid var(--border);padding-top:2px;} }
+@media (max-width:640px){
+  .sidebar{overflow:visible;}
+  .nav{position:relative;flex-direction:row;gap:0;padding-top:var(--sp-1);}
+  .nav-more-btn::after{display:none;}
+  .nav-more-menu{position:absolute;right:0;bottom:calc(100% + 12px);z-index:5;margin:0;padding:6px;min-width:200px;border:1px solid var(--border-md);border-radius:18px;background:var(--bg-1);box-shadow:var(--shadow-lg);}
+  .nav-more-menu .nav-item{flex-direction:row;justify-content:flex-start;gap:var(--sp-3);min-height:50px;padding:0 var(--sp-4);flex:none;}
+  .nav-more-menu .nav-item-label{font-size:var(--fs-sm);}
+  .nav-more-menu .nav-item.active{background:var(--accent-dim);}
+  .nav-more-menu .nav-item.active::before{display:none;}
+  .nav-more-menu .nav-shortcut{display:none;}
+}
 </style>
 </head>
 <body>
@@ -1076,7 +1098,6 @@ body{height:100dvh;min-height:100dvh;}
     <div class="logo-sub">交易日记 · Journal v9</div>
   </div>
   <nav class="nav">
-    <div class="nav-label">主要 · Main</div>
     <div class="nav-item active" onclick="goPage(&#39;dashboard&#39;,this)" tabindex="0" role="button" aria-current="page">
       <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect></svg>
       <span class="nav-item-label">总览<span class="en">Overview</span></span> <span class="nav-shortcut">1</span>
@@ -1089,7 +1110,7 @@ body{height:100dvh;min-height:100dvh;}
       <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
       <span class="nav-item-label">图表分析<span class="en">Charts</span></span> <span class="nav-shortcut">3</span>
     </div>
-    <div class="nav-label">工具 · Tools</div>
+    <div class="nav-more-menu" id="nav-more-menu">
     <div class="nav-item" onclick="goPage(&#39;rules&#39;,this)" tabindex="0" role="button">
       <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
       <span class="nav-item-label">交易规则<span class="en">Rules</span></span> <span class="nav-shortcut">4</span>
@@ -1101,6 +1122,12 @@ body{height:100dvh;min-height:100dvh;}
     <div class="nav-item" onclick="goPage(&#39;backup&#39;,this)" tabindex="0" role="button">
       <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
       <span class="nav-item-label">备份管理<span class="en">Backup</span></span> <span class="nav-shortcut">6</span>
+    </div>
+    </div>
+    <!-- after the menu in the page, so the six pages keep their .nav-item positions 0–5; CSS puts it above the menu -->
+    <div class="nav-item nav-more-btn" id="nav-more-btn" onclick="toggleNavMore()" tabindex="0" role="button" aria-expanded="false" aria-controls="nav-more-menu">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.6" fill="currentColor" stroke="none"/></svg>
+      <span class="nav-item-label">更多<span class="en">More</span></span>
     </div>
   </nav>
   <div class="sidebar-footer">
@@ -1358,7 +1385,7 @@ body{height:100dvh;min-height:100dvh;}
         </div>
       </div>
 
-      <!-- ── Row 3: Win Rate gauge + Strategy breakdown + Weekday ── -->
+      <!-- ── Row 3: Win rate + P&L distribution + Streaks ── -->
       <div class="chart-row chart-row-b">
 
         <!-- Win rate visual -->
@@ -1371,32 +1398,6 @@ body{height:100dvh;min-height:100dvh;}
             <div id="chart-wr-legend" style="width:100%;display:flex;flex-direction:column;gap:6px;"></div>
           </div>
         </div>
-
-        <!-- Strategy / Symbol breakdown -->
-        <div class="panel">
-          <div class="panel-header">
-            <div>
-              <div class="panel-title" id="breakdown-title">策略盈亏对比<span class="en">By Strategy</span></div>
-              <div style="font-size:12px;color:var(--text-2);font-family:var(--font-mono);margin-top:2px;">各策略的总盈亏、胜率与交易次数</div>
-            </div>
-          </div>
-          <div class="panel-body" id="chart-breakdown-body" style="padding:14px 18px;"></div>
-        </div>
-
-        <!-- Weekday performance -->
-        <div class="panel">
-          <div class="panel-header">
-            <div>
-              <div class="panel-title">星期表现<span class="en">By Weekday</span></div>
-              <div style="font-size:12px;color:var(--text-2);font-family:var(--font-mono);margin-top:2px;">哪天交易最赚钱？</div>
-            </div>
-          </div>
-          <div class="panel-body" id="chart-weekday-body" style="padding:14px 18px;"></div>
-        </div>
-      </div>
-
-      <!-- ── Row 4: PnL distribution + Streak ── -->
-      <div class="chart-row chart-row-c">
 
         <!-- PnL distribution histogram -->
         <div class="panel">
@@ -1425,7 +1426,29 @@ body{height:100dvh;min-height:100dvh;}
 
       <!-- ── Row 5: detail tables, folded ── -->
       <details class="more-fold" id="chart-tables" data-remember>
-      <summary><span>详细数据表<span class="en">Detail tables</span></span><span class="more-fold-hint">品种、策略、评分的完整统计</span></summary>
+      <summary><span>详细数据<span class="en">Details</span></span><span class="more-fold-hint">按策略、星期、品种、评分分开看</span></summary>
+      <div class="chart-row chart-row-fold">
+        <!-- Strategy / Symbol breakdown -->
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <div class="panel-title" id="breakdown-title">策略盈亏对比<span class="en">By Strategy</span></div>
+              <div style="font-size:12px;color:var(--text-2);font-family:var(--font-mono);margin-top:2px;">各策略的总盈亏、胜率与交易次数</div>
+            </div>
+          </div>
+          <div class="panel-body" id="chart-breakdown-body" style="padding:14px 18px;"></div>
+        </div>
+        <!-- Weekday performance -->
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <div class="panel-title">星期表现<span class="en">By Weekday</span></div>
+              <div style="font-size:12px;color:var(--text-2);font-family:var(--font-mono);margin-top:2px;">哪天交易最赚钱？</div>
+            </div>
+          </div>
+          <div class="panel-body" id="chart-weekday-body" style="padding:14px 18px;"></div>
+        </div>
+      </div>
       <div class="panel" style="margin-bottom:14px;">
         <div class="panel-header">
           <div>
@@ -2080,6 +2103,8 @@ function goPage(page, el) {
   el.setAttribute('aria-current', 'page');
   const titles = {dashboard:['总览','Overview'],trades:['交易记录','Trades'],charts:['图表分析','Charts'],rules:['交易规则','Rules'],journal:['每日复盘','Journal'],backup:['备份管理','Backup']};
   document.getElementById('topbar-title').innerHTML = L(...titles[page]);
+  document.getElementById('nav-more-btn').classList.toggle('active', ['rules','journal','backup'].includes(page));
+  if (matchMedia('(max-width:640px)').matches) toggleNavMore(false);
   document.getElementById('global-search-wrap').style.display = page === 'trades' ? 'flex' : 'none';
   if (page === 'charts') renderChartsPage();
   if (page === 'backup') renderBackupOverview();
@@ -3907,6 +3932,9 @@ function toggleLang(){
   showToast(next==='zh'?'只显示中文':'中文 + English','info',1600);
 }
 
+// "更多": rules, journal and backup sit behind one nav button (a pop-up on phones, a fold-out list in the sidebar).
+function toggleNavMore(force){ const nav=document.querySelector('.nav'), btn=document.getElementById('nav-more-btn'); if(!nav||!btn) return; const open=force===undefined?!nav.classList.contains('more-open'):force; nav.classList.toggle('more-open',open); btn.setAttribute('aria-expanded',open?'true':'false'); }
+document.addEventListener('click',e=>{ const nav=document.querySelector('.nav'); if(nav&&nav.classList.contains('more-open')&&matchMedia('(max-width:640px)').matches&&!e.target.closest('#nav-more-menu,#nav-more-btn')) toggleNavMore(false); });
 // Folds marked data-remember keep their open/closed state on this device.
 function rememberFolds(){ document.querySelectorAll('details[data-remember]').forEach(d=>{ try{ if(localStorage.getItem('tj_fold_'+d.id)==='1') d.open=true; }catch(e){} d.addEventListener('toggle',()=>{ try{ localStorage.setItem('tj_fold_'+d.id,d.open?'1':'0'); }catch(e){} }); }); }
 
