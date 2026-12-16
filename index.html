@@ -1085,6 +1085,16 @@ body{height:100dvh;min-height:100dvh;}
   .nav-more-menu .nav-item.active::before{display:none;}
   .nav-more-menu .nav-shortcut{display:none;}
 }
+/* ---------- Phone tab bar docked to the bottom edge (not floating) ---------- */
+@media (max-width:640px){
+  .sidebar{left:0!important;right:0!important;bottom:0;border-radius:0;border-width:1px 0 0;box-shadow:0 -6px 20px rgba(0,0,0,.22);padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);}
+  .nav{padding:var(--sp-1) var(--sp-2) 2px;}
+  .nav-more-menu{right:var(--sp-2);bottom:calc(100% + 10px);}
+  .content{padding-bottom:calc(88px + env(safe-area-inset-bottom));}
+  #toast-container{bottom:calc(80px + env(safe-area-inset-bottom));}
+}
+/* touch screens: a tap must not leave the hover background stuck on a tab */
+@media (hover:none){ .nav-item:not(.active):hover{background:transparent;color:var(--text-2);} }
 </style>
 </head>
 <body>
@@ -3933,7 +3943,7 @@ function toggleLang(){
 }
 
 // "更多": rules, journal and backup sit behind one nav button (a pop-up on phones, a fold-out list in the sidebar).
-function toggleNavMore(force){ const nav=document.querySelector('.nav'), btn=document.getElementById('nav-more-btn'); if(!nav||!btn) return; const open=force===undefined?!nav.classList.contains('more-open'):force; nav.classList.toggle('more-open',open); btn.setAttribute('aria-expanded',open?'true':'false'); }
+function toggleNavMore(force){ const nav=document.querySelector('.nav'), btn=document.getElementById('nav-more-btn'); if(!nav||!btn) return; const open=force===undefined?!nav.classList.contains('more-open'):force; nav.classList.toggle('more-open',open); btn.setAttribute('aria-expanded',open?'true':'false'); if(open&&matchMedia('(max-width:640px)').matches) clearToasts(); }
 document.addEventListener('click',e=>{ const nav=document.querySelector('.nav'); if(nav&&nav.classList.contains('more-open')&&matchMedia('(max-width:640px)').matches&&!e.target.closest('#nav-more-menu,#nav-more-btn')) toggleNavMore(false); });
 // Folds marked data-remember keep their open/closed state on this device.
 function rememberFolds(){ document.querySelectorAll('details[data-remember]').forEach(d=>{ try{ if(localStorage.getItem('tj_fold_'+d.id)==='1') d.open=true; }catch(e){} d.addEventListener('toggle',()=>{ try{ localStorage.setItem('tj_fold_'+d.id,d.open?'1':'0'); }catch(e){} }); }); }
