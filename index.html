@@ -14,15 +14,19 @@
 <meta property="og:description" content="记录交易、截图和复盘，自动统计胜率、盈亏和 R 值。数据只保存在你自己的设备上。">
 <meta property="og:type" content="website">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%238b7cff'/%3E%3Cstop offset='1' stop-color='%234fa8ff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='url(%23g)'/%3E%3Cpath d='M14 42l12-12 9 9 15-17M38 22h12v12' fill='none' stroke='%230a0a12' stroke-width='5.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com/">
-<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script>
 // Apply the saved theme before first paint to avoid a flash (UI preference only, not trade data).
-(function(){try{var t=localStorage.getItem('tj_theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;}catch(e){}})();
-// Served from a website: link the install manifest and home-screen icon (skipped for a local file).
-(function(){if(!/^https?:$/.test(location.protocol))return;[['manifest','manifest.webmanifest'],['apple-touch-icon','icons/apple-touch-icon.png']].forEach(function(p){var l=document.createElement('link');l.rel=p[0];l.href=p[1];document.head.appendChild(l);});})();
+window.setThemeColor=function(t){document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){if(t)m.setAttribute('content',t==='light'?'#f2f3f9':'#0a0a12');});};
+(function(){try{var t=localStorage.getItem('tj_theme');if(t==='light'||t==='dark'){document.documentElement.dataset.theme=t;setThemeColor(t);}}catch(e){}})();
+// Served from a website: link the install manifest and home-screen icon, and start the main fonts early (skipped for a local file).
+(function(){if(!/^https?:$/.test(location.protocol))return;[['manifest','manifest.webmanifest'],['apple-touch-icon','icons/apple-touch-icon.png']].forEach(function(p){var l=document.createElement('link');l.rel=p[0];l.href=p[1];document.head.appendChild(l);});['400','600'].forEach(function(w){var l=document.createElement('link');l.rel='preload';l.as='font';l.type='font/woff2';l.crossOrigin='anonymous';l.href='fonts/sora-latin-'+w+'-normal.woff2';document.head.appendChild(l);});})();
 </script>
 <style>
+/* Sora is bundled in fonts/ (SIL Open Font License) so the app works offline and contacts no other server. */
+@font-face{font-family:'Sora';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/sora-latin-400-normal.woff2) format('woff2');}
+@font-face{font-family:'Sora';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/sora-latin-500-normal.woff2) format('woff2');}
+@font-face{font-family:'Sora';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/sora-latin-600-normal.woff2) format('woff2');}
+@font-face{font-family:'Sora';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/sora-latin-700-normal.woff2) format('woff2');}
 /* ==========================================================================
    TradeLog v9 · Midnight Aurora
    Every value resolves through the tokens below. Legacy token names
@@ -931,6 +935,33 @@ body{height:100dvh;min-height:100dvh;}
   .nav-item-label{font-size:11px;}
   .nav-item svg{width:18px;height:18px;}
 }
+/* iPhone zooms the whole page when a field under 16px gets focus: phones get 16px fields */
+@media (max-width:640px){
+  input:not([type=range]):not([type=checkbox]):not([type=radio]):not([type=file]),select,textarea{font-size:16px!important;}
+}
+/* Home-screen app on iPhone draws the clock in white: in the light theme give it a brand-coloured strip to sit on.
+   The strip is as tall as the status bar, so it is 0px (invisible) in a normal browser tab and on desktop. */
+:root[data-theme="light"]::before{content:'';position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:var(--grad);z-index:5000;pointer-events:none;}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"])::before{content:'';position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:var(--grad);z-index:5000;pointer-events:none;}}
+/* touch screens: no hover, so show the screenshot remove button, and make small controls easy to hit */
+@media (hover:none){
+  .img-thumb .img-del{opacity:1;width:28px;height:28px;top:-10px;right:-10px;}
+  .img-thumb .img-del::after{content:'';position:absolute;inset:-8px;}
+}
+@media (pointer:coarse){
+  .rule-check{width:28px;height:28px;}
+  .rule-check svg{width:16px;height:16px;}
+  .rule-item{min-height:52px;}
+  .rule-del,.toast-close{width:40px;height:40px;}
+  .modal-close,.cal-nav-btn{width:44px;height:44px;}
+  .btn-sm{min-height:40px;}
+  .tab-btn,.view-toggle-btn{min-height:40px;}
+  .score-slider{height:8px;}
+  .score-slider::-webkit-slider-thumb{width:28px;height:28px;}
+  .score-slider::-moz-range-thumb{width:28px;height:28px;}
+  .score-row{min-height:40px;}
+  #withdrawal-modal [onclick="closeAddWithdrawal()"]:not(.btn){width:40px!important;height:40px!important;}
+}
 </style>
 </head>
 <body>
@@ -1068,7 +1099,7 @@ body{height:100dvh;min-height:100dvh;}
         <div style="background:var(--bg-1);border:1px solid var(--border-md);border-radius:var(--radius-xl);width:360px;padding:0;overflow:hidden;animation:modalIn 0.2s ease;box-shadow:var(--shadow-lg);">
           <div style="display:flex;align-items:center;justify-content:space-between;padding:18px 22px;border-bottom:1px solid var(--border);">
             <div style="font-family:var(--font-display);font-size:16px;font-weight:700;">记录出金<span class="en">Add Withdrawal</span></div>
-            <div onclick="closeAddWithdrawal()" style="width:28px;height:28px;border-radius:50%;background:var(--bg-3);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text-1);font-size:14px;">✕</div>
+            <div onclick="closeAddWithdrawal()" role="button" tabindex="0" aria-label="关闭 Close" style="width:28px;height:28px;border-radius:50%;background:var(--bg-3);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text-1);font-size:14px;">✕</div>
           </div>
           <div style="padding:20px 22px;display:flex;flex-direction:column;gap:12px;">
             <div class="field"><label>出金日期 Date</label><input id="wd-date" type="date" style="font-family:var(--font-mono);"></div>
@@ -1762,6 +1793,7 @@ const Store = {
         req.onblocked = () => reject(new Error('blocked'));
       });
       this.mode = 'indexedDB';
+      try { localStorage.setItem('tj_idb', '1'); } catch (e) {}
       // First run on IndexedDB: copy existing localStorage data across. localStorage itself is left untouched.
       if (!(await this.idb('get', 'tj_migrated'))) {
         for (const key of STORE_KEYS) {
@@ -1771,7 +1803,12 @@ const Store = {
         }
         await this.idb('put', 'tj_migrated', new Date().toISOString());
       }
-    } catch (e) { this.db = null; this.mode = 'localStorage'; }
+    } catch (e) {
+      // Data already lives in IndexedDB: falling back to the old localStorage copy would show stale data and save over it later.
+      let usedIdb = false; try { usedIdb = localStorage.getItem('tj_idb') === '1'; } catch (_) {}
+      if (usedIdb) throw new Error('浏览器暂时打不开数据库 · Browser storage is not available right now');
+      this.db = null; this.mode = 'localStorage';
+    }
     try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (e) {}
   },
   idb(op, key, value) {
@@ -1785,12 +1822,12 @@ const Store = {
       tx.onabort = () => reject(tx.error || req.error);
     });
   },
-  async get(key) {
+  async get(key, strict) {
     try {
       if (this.mode === 'artifact') { const r = await window.storage.get(key); return r ? r.value : null; }
       if (this.mode === 'indexedDB') return await this.idb('get', key);
       return localStorage.getItem(key);
-    } catch (e) { return null; }
+    } catch (e) { if (strict) throw e; return null; }
   },
   async set(key, value) {
     if (this.mode === 'artifact') { await window.storage.set(key, value); return; }
@@ -1957,6 +1994,8 @@ function getWeek(d) {
   const yearStart = new Date(Date.UTC(date.getUTCFullYear(),0,1));
   return Math.ceil((((date - yearStart) / 86400000) + 1)/7);
 }
+// Bucket key for a week: ISO year + ISO week, so late-December / early-January days land in the right week.
+function weekKey(d) { const t=new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())); t.setUTCDate(t.getUTCDate()+4-(t.getUTCDay()||7)); return `${t.getUTCFullYear()}-W${String(getWeek(d)).padStart(2,'0')}`; }
 
 // ─── SVG helpers ───────────────────────────────────────────────────────────
 
@@ -2007,24 +2046,24 @@ function renderChartKPI(tList) {
 
   // Max drawdown (from equity curve)
   let peak=0,eq=0,maxDD=0;
-  [...t].sort((a,b)=>(a.entryTime||'')>(b.entryTime||'')?1:-1).forEach(x=>{
+  [...t].sort(byTradeTime).forEach(x=>{
     eq+=parseFloat(x.pnl)||0; if(eq>peak)peak=eq; const dd=peak-eq; if(dd>maxDD)maxDD=dd;
   });
 
   // Expectancy
-  const exp = (wr!=='—') ? ((parseFloat(wr)/100)*avgWin - (1-parseFloat(wr)/100)*avgLoss).toFixed(2) : '—';
+  const exp = t.length ? (totalPnl / t.length).toFixed(2) : '—';
 
   const cards = [
     { label:L('总盈亏','Total P&L'),      val: t.length ? (totalPnl>=0?'+':'')+totalPnl.toFixed(2) : '—',
       col: totalPnl>=0?'var(--green)':'var(--red)', hint:'所有交易的净盈亏' },
     { label:L('胜率','Win Rate'),        val: wr!=='—' ? wr+'%' : '—',
-      col: parseFloat(wr)>=50?'var(--green)':'var(--red)', hint:'盈利笔数 ÷ 总笔数' },
+      col: wr==='—'?'var(--text-1)':parseFloat(wr)>=50?'var(--green)':'var(--red)', hint:'盈利笔数 ÷ 总笔数' },
     { label:L('盈利因子','Profit Factor'),    val: pf,
-      col: parseFloat(pf)>=1?'var(--green)':'var(--red)', hint:'总盈利 ÷ 总亏损 · >1 为正期望' },
+      col: pf==='∞'||parseFloat(pf)>=1?'var(--green)':(pf==='—'||pf==='')?'var(--text-1)':'var(--red)', hint:'总盈利 ÷ 总亏损 · >1 为正期望' },
     { label:L('平均盈亏比','Avg R:R'),  val: avgRR,
       col: 'var(--accent)', hint:'每笔交易的平均 R:R' },
     { label:L('每笔期望值','Expectancy'),  val: exp!=='—'?(parseFloat(exp)>=0?'+':'')+exp:'—',
-      col: parseFloat(exp)>=0?'var(--green)':'var(--red)', hint:'长期每笔平均赚多少' },
+      col: exp==='—'?'var(--text-1)':parseFloat(exp)>=0?'var(--green)':'var(--red)', hint:'长期每笔平均赚多少' },
     { label:L('最大回撤','Max DD'),    val: maxDD>0 ? '-'+maxDD.toFixed(2) : '—',
       col:'var(--red)', hint:'账户从高点到低点的最大亏损' },
   ];
@@ -2044,7 +2083,7 @@ function drawSVGChart(data) {
   const H=220,W=sizeChart(svg,760,H),padL=56,padR=16,padT=16,padB=36;
   const cW=W-padL-padR, cH=H-padT-padB;
 
-  if (!data.length || data.every(d=>d.pnl===0)) { svg.innerHTML=noDataSVG(W,H); return; }
+  if (!data.length || data.every(d=>!d.count)) { svg.innerHTML=noDataSVG(W,H); return; }
 
   const vals=data.map(d=>d.pnl);
   const maxV=Math.max(...vals.map(Math.abs),0.01);
@@ -2124,7 +2163,7 @@ function drawEquityCurve(tList) {
   const cW=W-padL-padR,cH=H-padT-padB;
 
   const sorted=[...tList].filter(t=>t.pnl!==undefined&&t.pnl!=='')
-    .sort((a,b)=>(a.entryTime||'')>(b.entryTime||'')?1:-1);
+    .sort(byTradeTime);
 
   if(sorted.length<2){svg.innerHTML=noDataSVG(W,H);return;}
 
@@ -2179,8 +2218,8 @@ function drawEquityCurve(tList) {
     {anchor:'end',size:14,fill:valueColor,weight:'600',halo:true});
 
   // X axis: first & last date
-  svgHTML+=svgText(padL,H-6,(sorted[0].entryTime||'').slice(0,10),{anchor:'start'});
-  svgHTML+=svgText(W-padR,H-6,(sorted[sorted.length-1].entryTime||'').slice(0,10),{anchor:'end'});
+  svgHTML+=svgText(padL,H-6,escHtml(tradeDate(sorted[0])),{anchor:'start'});
+  svgHTML+=svgText(W-padR,H-6,escHtml(tradeDate(sorted[sorted.length-1])),{anchor:'end'});
 
   // Hover layer: crosshair + tooltip for the nearest trade
   svgHTML+=`<line class="eq-cross" x1="0" x2="0" y1="${padT}" y2="${padT+cH}" style="stroke:var(--chart-axis);display:none" stroke-width="1"/><circle class="eq-cross-dot" r="5" style="fill:var(--grad-b);stroke:var(--bg-1);display:none" stroke-width="2"/><rect class="eq-hit" x="${padL}" y="${padT}" width="${cW}" height="${cH}" fill="transparent"/>`;
@@ -2256,6 +2295,7 @@ function drawWinRateDonut(tList) {
 // ─── Breakdown (strategy or symbol) ──────────────────────────────────────
 
 function renderBreakdown(tList) {
+  tList=tList.filter(t=>t.pnl!==''&&t.pnl!==undefined);
   const body=document.getElementById('chart-breakdown-body');
   const titleEl=document.getElementById('breakdown-title');
   const key = chartCategory==='symbol' ? 'symbol' : 'strategy';
@@ -2300,6 +2340,7 @@ function renderBreakdown(tList) {
 // ─── Weekday Performance ──────────────────────────────────────────────────
 
 function renderWeekday(tList) {
+  tList=tList.filter(t=>t.pnl!==''&&t.pnl!==undefined);
   const body=document.getElementById('chart-weekday-body');
   const days=['日','一','二','三','四','五','六'];
   const stats=Array.from({length:7},()=>({pnl:0,count:0,wins:0}));
@@ -2408,7 +2449,7 @@ function drawPnLDistribution(tList) {
 function renderStreak(tList) {
   const body=document.getElementById('chart-streak-body');
   const sorted=[...tList].filter(t=>t.pnl!==undefined&&t.pnl!=='')
-    .sort((a,b)=>(a.entryTime||'')>(b.entryTime||'')?1:-1);
+    .sort(byTradeTime);
 
   if(!sorted.length){body.innerHTML=`<div style="color:var(--text-3);font-size:12px;text-align:center;padding:20px;">无数据</div>`;return;}
 
@@ -2470,6 +2511,7 @@ function renderStreak(tList) {
 // ─── Symbol Table ─────────────────────────────────────────────────────────
 
 function renderSymbolTable(tList) {
+  tList=tList.filter(t=>t.pnl!==''&&t.pnl!==undefined);
   const tbody=document.getElementById('chart-symbol-tbody');
   const grouped={};
   tList.forEach(t=>{
@@ -2502,8 +2544,8 @@ function renderSymbolTable(tList) {
       <td class="mono" style="color:${avgPnl>=0?'var(--green)':'var(--red)'};">${avgPnl>=0?'+':''}${avgPnl.toFixed(2)}</td>
       <td class="mono" style="color:var(--green);">${avgWin?'+'+avgWin.toFixed(2):'—'}</td>
       <td class="mono" style="color:var(--red);">${avgLoss?avgLoss.toFixed(2):'—'}</td>
-      <td class="mono" style="color:var(--green);">+${best.toFixed(2)}</td>
-      <td class="mono" style="color:var(--red);">${worst.toFixed(2)}</td>
+      <td class="mono" style="color:${best>=0?'var(--green)':'var(--red)'};">${formatPnl(best)}</td>
+      <td class="mono" style="color:${worst>=0?'var(--green)':'var(--red)'};">${formatPnl(worst)}</td>
     </tr>`;
   }).join('');
 }
@@ -2547,7 +2589,10 @@ function getScoreFromForm() {
   return { breakdown: vals, score: total };
 }
 
+let scoreTouched=false;
+document.addEventListener('input',e=>{ if(e.target.classList&&e.target.classList.contains('score-slider')) scoreTouched=true; });
 function setScoreInForm(scoreObj) {
+  scoreTouched=false;
   if (!scoreObj) { ['setup','entry','exit','risk','discipline'].forEach(f => { document.getElementById('s-'+f).value = 5; }); updateScore(); return; }
   if (scoreObj.breakdown) {
     Object.entries(scoreObj.breakdown).forEach(([f,v]) => {
@@ -2730,6 +2775,9 @@ function openAddModal() {
   renderImgPreviews(); renderLinkRows(); updateScore();
 }
 function closeTradeModal() { document.getElementById('trade-modal').classList.remove('open'); }
+let tradeFormSnap='';
+function tradeFormState(){ return JSON.stringify([...document.querySelectorAll('#trade-modal input:not([type=file]),#trade-modal select,#trade-modal textarea')].map(e=>e.value).concat(currentImages.length,currentLinks.length,currentDir)); }
+async function requestCloseTradeModal(){ if(tradeFormState()!==tradeFormSnap&&!await confirmDialog({title:'放弃这次填写？',message:'表单里填的内容和截图还没保存，关闭后会丢失 · Unsaved changes will be lost.',confirmText:'放弃 Discard'})) return; closeTradeModal(); }
 
 
 
@@ -2758,10 +2806,13 @@ function compressImage(file) {
   });
 }
 
+let pendingImages = 0;
 function addImageFiles(files) {
   files.forEach(file => {
-    compressImage(file).then(data => { currentImages.push(data); renderImgPreviews(); },
-      () => showToast(`无法读取图片 ${escHtml(file.name || '')}（格式不支持）· Unsupported image`, 'error'));
+    const target = currentImages; pendingImages++;
+    compressImage(file).then(data => { if (currentImages === target) { currentImages.push(data); renderImgPreviews(); } },
+      () => showToast(`无法读取图片 ${escHtml(file.name || '')}（格式不支持）· Unsupported image`, 'error'))
+      .finally(() => { pendingImages = Math.max(0, pendingImages - 1); });
   });
 }
 
@@ -2833,7 +2884,7 @@ function viewTrade(id) {
   document.getElementById('detail-title').innerHTML=`
     <span style="font-family:var(--font-display);font-weight:700;">${escHtml(t.symbol)}</span>
     <span class="badge ${t.direction==='多'?'badge-long':'badge-short'}" style="margin-left:8px;">${t.direction==='多'?'LONG':'SHORT'}</span>
-    <span class="badge ${pnl>0?'badge-win':pnl<0?'badge-loss':'badge-neutral'}" style="margin-left:6px;">${pnl>0?'WIN':pnl<0?'LOSS':'OPEN'}</span>
+    <span class="badge ${pnl>0?'badge-win':pnl<0?'badge-loss':'badge-neutral'}" style="margin-left:6px;">${pnl>0?'WIN':pnl<0?'LOSS':t.pnl===''?'OPEN':'BE'}</span>
     ${t.score!==undefined?`<span class="badge badge-score-${getScoreGrade(t.score).toLowerCase()}" style="margin-left:6px;">${t.score}分 ${getScoreGrade(t.score)}</span>`:''}
   `;
 
@@ -2925,7 +2976,7 @@ function renderRules(){
       <div class="rule-check ${r.done?'checked':''}" onclick="toggleRule('${r.id}')" role="checkbox" aria-checked="${r.done?'true':'false'}" tabindex="0" aria-label="${escHtml(r.text)}">
         <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>
       </div>
-      <div class="rule-text ${r.done?'done':''}">${escHtml(r.text)}</div>
+      <div class="rule-text ${r.done?'done':''}" onclick="toggleRule('${r.id}')" style="cursor:pointer;">${escHtml(r.text)}</div>
       <button class="rule-del" onclick="deleteRule('${r.id}')" aria-label="删除规则 Delete rule" title="删除 Delete">${TRASH_ICON}</button>
     </div>`).join('')||'<div class="empty-state" style="padding:30px;"><div class="empty-sub">暂无规则，点击上方添加 · No rules yet</div></div>';
   const done=rules.filter(r=>r.done).length;
@@ -2965,10 +3016,7 @@ function toggleJournalSortDir() {
 // ---- Compute the PnL of all trades on a given date string (YYYY-MM-DD) ----
 function getDayPnl(dateStr) {
   if (!dateStr) return null;
-  const dayTrades = trades.filter(t => {
-    const d = (t.entryTime || t.entryDate || '').slice(0, 10);
-    return d === dateStr;
-  });
+  const dayTrades = trades.filter(t => tradeDate(t) === dateStr);
   if (!dayTrades.length) return null;
   return dayTrades.reduce((sum, t) => sum + (parseFloat(t.pnl) || 0), 0);
 }
@@ -3040,7 +3088,7 @@ function renderJournalHistory() {
   if (pnlSummaryEl) {
     const withPnl = list.filter(j => j._dayPnl !== null);
     if (withPnl.length > 0) {
-      const total = withPnl.reduce((s, j) => s + j._dayPnl, 0);
+      const seenDays = new Set(); const total = withPnl.reduce((s, j) => { if (seenDays.has(j.date)) return s; seenDays.add(j.date); return s + j._dayPnl; }, 0);
       const sign = total >= 0 ? '+' : '';
       const col = total >= 0 ? 'var(--green)' : 'var(--red)';
       pnlSummaryEl.innerHTML = `筛选合计盈亏 Total: <span style="color:${col};font-weight:600;">${sign}${total.toFixed(2)}</span>`;
@@ -3165,7 +3213,7 @@ document.addEventListener('keydown', e => {
   }
   if(e.key==='?'&&!isTyping){openKbHelp();return;}
   if(kbOpen){if(e.key==='Escape'){closeKbHelp();return;}return;}
-  if(e.key==='Escape'){if(modalOpen){closeTradeModal();return;}if(detailOpen){closeDetail();return;}if(calDetailOpen){closeCalDetail();return;}if(ruleOpen){closeRuleModal();return;}if(wdOpen){closeAddWithdrawal();return;}return;}
+  if(e.key==='Escape'){if(modalOpen){requestCloseTradeModal();return;}if(detailOpen){closeDetail();return;}if(calDetailOpen){closeCalDetail();return;}if(ruleOpen){closeRuleModal();return;}if(wdOpen){closeAddWithdrawal();return;}return;}
   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();if(modalOpen){saveTrade();return;}if(document.getElementById('page-journal').classList.contains('active')){saveJournal();return;}return;}
   if(isTyping) return;
 
@@ -3346,15 +3394,15 @@ function renderAll(){ ensurePerformanceUI(); renderDashboard(); filterTrades(); 
 function updateNetEquityDisplay(){ const balanceField=document.getElementById('account-balance-input'), balance=numeric(balanceField.value), totalWd=withdrawals.reduce((s,w)=>s+numeric(w.amount),0), wdEl=document.getElementById('total-withdrawal-display'), netEl=document.getElementById('net-equity-display'); if(wdEl)wdEl.textContent=totalWd?'-$'+totalWd.toFixed(2):'—'; if(netEl){ netEl.textContent=balanceField.value.trim()!==''?'$'+(balance+totalWd).toFixed(2):'请先输入余额 Enter balance'; netEl.style.color='var(--accent)'; } renderWithdrawals(); }
 function getTradesPageList(){ const q=(document.getElementById('global-search').value||'').toLowerCase().trim(), sym=document.getElementById('f-sym').value,dir=document.getElementById('f-dir').value,res=document.getElementById('f-result').value,strat=document.getElementById('f-strategy').value; const list=getFilteredTrades().filter(t=> (!sym||t.symbol===sym)&&(!dir||t.direction===dir)&&(!strat||t.strategy===strat)&&(!res||(res==='win'?numeric(t.pnl)>0:res==='loss'?numeric(t.pnl)<0:true))&&(!q||[t.symbol,t.strategy,t.notes,t.entryReason,t.tags].filter(Boolean).join(' ').toLowerCase().includes(q))).sort((a,b)=>{const va=getSortValue(a,tradesSortCol),vb=getSortValue(b,tradesSortCol);return va<vb?(tradesSortDir==='asc'?-1:1):va>vb?(tradesSortDir==='asc'?1:-1):0;}); return list; }
 function filterTrades(){ renderTradesTable(getTradesPageList()); }
-function chartDataFrom(list, period){ const map={},now=new Date();if(period==='daily'){for(let i=29;i>=0;i--){const d=new Date(now);d.setDate(d.getDate()-i);const key=localDateString(d);map[key]={pnl:0,count:0,wins:0,losses:0,label:key.slice(5)};}}else if(period==='weekly'){for(let i=11;i>=0;i--){const d=new Date(now);d.setDate(d.getDate()-i*7);const key=`${d.getFullYear()}-W${String(getWeek(d)).padStart(2,'0')}`;map[key]={pnl:0,count:0,wins:0,losses:0,label:`W${getWeek(d)}`};}}else{for(let i=11;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth()-i,1),key=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;map[key]={pnl:0,count:0,wins:0,losses:0,label:key.slice(5)+'月'};}}list.forEach(t=>{const date=tradeDate(t);if(!date)return;let key;if(period==='daily')key=date;else if(period==='weekly'){const d=new Date(date+'T12:00:00');key=`${d.getFullYear()}-W${String(getWeek(d)).padStart(2,'0')}`;}else key=date.slice(0,7);if(!map[key])return;const p=numeric(t.pnl);map[key].pnl+=p;map[key].count++;if(p>0)map[key].wins++;else if(p<0)map[key].losses++;});return Object.entries(map).sort().map(([key,value])=>({key,...value}));}
+function chartDataFrom(list, period){ const map={},now=new Date();if(period==='daily'){for(let i=29;i>=0;i--){const d=new Date(now);d.setDate(d.getDate()-i);const key=localDateString(d);map[key]={pnl:0,count:0,wins:0,losses:0,label:key.slice(5)};}}else if(period==='weekly'){for(let i=11;i>=0;i--){const d=new Date(now);d.setDate(d.getDate()-i*7);const key=weekKey(d);map[key]={pnl:0,count:0,wins:0,losses:0,label:`W${getWeek(d)}`};}}else{for(let i=11;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth()-i,1),key=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;map[key]={pnl:0,count:0,wins:0,losses:0,label:key.slice(5)+'月'};}}list.forEach(t=>{const date=tradeDate(t);if(!date||t.pnl===''||t.pnl===undefined)return;let key;if(period==='daily')key=date;else if(period==='weekly'){const d=new Date(date+'T12:00:00');key=weekKey(d);}else key=date.slice(0,7);if(!map[key])return;const p=numeric(t.pnl);map[key].pnl+=p;map[key].count++;if(p>0)map[key].wins++;else if(p<0)map[key].losses++;});return Object.entries(map).sort().map(([key,value])=>({key,...value}));}
 function renderChartsPage(){ const source=getFilteredTrades(),symSel=document.getElementById('chart-sym-filter'),stratSel=document.getElementById('chart-strat-filter'),selectedSym=symSel.value,selectedStrat=stratSel.value,syms=[...new Set(source.map(t=>t.symbol).filter(Boolean))].sort(),strats=[...new Set(source.map(t=>t.strategy).filter(Boolean))].sort();symSel.innerHTML='<option value="">所有品种 All symbols</option>'+syms.map(s=>`<option value="${escHtml(s)}">${escHtml(s)}</option>`).join('');stratSel.innerHTML='<option value="">所有策略 All strategies</option>'+strats.map(s=>`<option value="${escHtml(s)}">${escHtml(s)}</option>`).join('');symSel.value=syms.includes(selectedSym)?selectedSym:'';stratSel.value=strats.includes(selectedStrat)?selectedStrat:'';let active=source;if(chartCategory==='symbol'&&symSel.value)active=source.filter(t=>t.symbol===symSel.value);if(chartCategory==='strategy'&&stratSel.value)active=source.filter(t=>t.strategy===stratSel.value);renderChartKPI(active);drawSVGChart(chartDataFrom(active,chartPeriod));drawEquityCurve(active);drawWinRateDonut(active);renderBreakdown(active);renderWeekday(active);drawPnLDistribution(active);renderStreak(active);renderSymbolTable(active);renderAnalysisTables(active);}
 function renderAnalysisTables(list){ let host=document.getElementById('performance-analysis'); if(!host){host=document.createElement('div');host.id='performance-analysis';host.className='panel';host.style.marginTop='14px';document.getElementById('page-charts').appendChild(host);} const rows=groupPerformance(list,'strategy');const scores=groupPerformance(list,'score');const row=x=>`<tr><td>${escHtml(x.name)}</td><td>${x.items.length}</td><td>${(x.stats.winRate*100).toFixed(1)}%</td><td class="${x.stats.pnl>=0?'pnl-pos':'pnl-neg'}">${formatPnl(x.stats.pnl)}</td><td>${x.stats.totalR>=0?'+':''}${x.stats.totalR.toFixed(2)}R</td><td>${x.stats.avgR===null?'—':(x.stats.avgR>=0?'+':'')+x.stats.avgR.toFixed(2)+'R'}</td><td>${x.stats.profitFactor===null?'—':x.stats.profitFactor==='∞'?'∞':x.stats.profitFactor.toFixed(2)}</td></tr>`;host.innerHTML=`<div class="panel-header"><div><div class="panel-title">${L('策略与评分绩效','Strategy & Score')}</div><div class="stat-sub">使用总览的全局筛选 · ${R_HINT}</div></div></div><div class="panel-body analysis-tables"><div><div class="analysis-title">策略绩效 Strategy</div><table class="trades-table"><thead><tr><th>策略 Strategy</th><th>笔数 Trades</th><th>胜率 WR</th><th>盈亏 P&L</th><th>累计 R</th><th>平均 R</th><th>PF</th></tr></thead><tbody>${rows.length?rows.map(row).join(''):'<tr><td colspan="7">暂无数据 No data</td></tr>'}</tbody></table></div><div><div class="analysis-title">评分绩效 Score</div><table class="trades-table"><thead><tr><th>评分 Score</th><th>笔数 Trades</th><th>胜率 WR</th><th>盈亏 P&L</th><th>累计 R</th><th>平均 R</th><th>PF</th></tr></thead><tbody>${scores.length?scores.map(row).join(''):'<tr><td colspan="7">暂无评分 No scored trades</td></tr>'}</tbody></table></div></div>`; }
-function saveTrade(){ const sym=document.getElementById('m-symbol').value.trim();if(!sym){fieldError('m-symbol','请填写交易品种 · Symbol is required');return;}const strategy=getStrategyFromForm();if(!strategy){fieldError('m-strategy-new','请输入新策略名称 · Name the new strategy');return;}const wasEditing=Boolean(editingId),old=wasEditing?trades.find(t=>t.id===editingId):null, scoreData=getScoreFromForm(), tags=document.getElementById('m-tags').value.split(/[,，]/).map(s=>s.trim()).filter(Boolean);
+function saveTrade(){ if(pendingImages>0){showToast('截图还在处理，请等一两秒再保存 · Screenshot still processing','info');return;} const sym=document.getElementById('m-symbol').value.trim();if(!sym){fieldError('m-symbol','请填写交易品种 · Symbol is required');return;}const strategy=getStrategyFromForm();if(!strategy){fieldError('m-strategy-new','请输入新策略名称 · Name the new strategy');return;}const wasEditing=Boolean(editingId),old=wasEditing?trades.find(t=>t.id===editingId):null, scoreData=getScoreFromForm(), tags=document.getElementById('m-tags').value.split(/[,，]/).map(s=>s.trim()).filter(Boolean);
   // The form edits images/links; clear the legacy entry* copies so the detail view shows exactly what was saved.
-  const trade={...(old||{}),id:editingId||Date.now().toString(),symbol:sym,direction:currentDir,sl:document.getElementById('m-sl').value.trim(),pnl:document.getElementById('m-pnl').value,rr:document.getElementById('m-rr').value.trim(),riskAmount:document.getElementById('m-risk-amount').value,session:document.getElementById('m-session').value.trim(),tags,entryTime:getEntryTime(),exitTime:getExitTime(),timeframe:document.getElementById('m-tf').value,strategy,entryReason:document.getElementById('m-entry-reason').value,exitReason:document.getElementById('m-exit-reason').value,notes:document.getElementById('m-notes').value,images:[...currentImages],links:currentLinks.map(safeUrl).filter(Boolean),entryImages:[],entryLinks:[],score:scoreData.score,scoreBreakdown:scoreData.breakdown,savedAt:new Date().toISOString()};
+  const trade={...(old||{}),id:editingId||Date.now().toString(),symbol:sym,direction:currentDir,sl:document.getElementById('m-sl').value.trim(),pnl:document.getElementById('m-pnl').value,rr:document.getElementById('m-rr').value.trim(),riskAmount:document.getElementById('m-risk-amount').value,session:document.getElementById('m-session').value.trim(),tags,entryTime:getEntryTime(),exitTime:getExitTime(),timeframe:document.getElementById('m-tf').value,strategy,entryReason:document.getElementById('m-entry-reason').value,exitReason:document.getElementById('m-exit-reason').value,notes:document.getElementById('m-notes').value,images:[...currentImages],links:currentLinks.map(safeUrl).filter(Boolean),entryImages:[],entryLinks:[],...(scoreTouched||(old&&old.scoreBreakdown)?{score:scoreData.score,scoreBreakdown:scoreData.breakdown}:{score:old?old.score:undefined,scoreBreakdown:undefined}),savedAt:new Date().toISOString()};
   if(wasEditing){const i=trades.findIndex(t=>t.id===editingId);if(i>=0)trades[i]=trade;}else trades.unshift(trade);
   const saving=saveData();closeTradeModal();renderAll();saving.then(ok=>{if(ok)showToast(wasEditing?'交易已更新 · Trade updated':'交易已保存 · Trade saved','success');}); }
-function exportCSV(source){const list=source==='page'?getTradesPageList():getFilteredTrades();if(!list.length){showToast('没有可导出的交易 · No trades to export','error');return;}const fields=['symbol','direction','pnl','sl','riskAmount','rr','strategy','timeframe','session','tags','score','entryTime','exitTime','entryReason','exitReason','notes'];const quote=v=>'"'+String(Array.isArray(v)?v.join(';'):v??'').replace(/"/g,'""')+'"';const csv=[fields,...list.map(t=>fields.map(f=>quote(t[f])))].map(r=>r.join(',')).join('\n');const a=document.createElement('a');a.href='data:text/csv;charset=utf-8,\uFEFF'+encodeURIComponent(csv);a.download='Trading_Performance_'+localDateString()+'.csv';a.click();showToast(`已导出 ${list.length} 笔交易 · CSV exported`,'success');}
+function exportCSV(source){const list=source==='page'?getTradesPageList():trades;if(!list.length){showToast('没有可导出的交易 · No trades to export','error');return;}const fields=['symbol','direction','pnl','sl','riskAmount','rr','strategy','timeframe','session','tags','score','entryTime','exitTime','entryReason','exitReason','notes'];const NUM_FIELDS=['pnl','sl','riskAmount','rr','score'];const quote=(v,f)=>{let s=String(Array.isArray(v)?v.join(';'):v??'');if(!NUM_FIELDS.includes(f)&&/^[=+\-@\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';};const csv=[fields,...list.map(t=>fields.map(f=>quote(t[f],f)))].map(r=>r.join(',')).join('\n');const a=document.createElement('a');a.href='data:text/csv;charset=utf-8,\uFEFF'+encodeURIComponent(csv);a.download='Trading_Performance_'+localDateString()+'.csv';a.click();showToast(`已导出 ${list.length} 笔交易 · CSV exported`,'success');}
 document.addEventListener('keydown', e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();const search=document.getElementById('global-search');goPage('trades',document.querySelectorAll('.nav-item')[1]);search.focus();}});
 // ===== RELIABILITY & DATA-SAFETY FIXES =====
 // Imported or old browser storage is untrusted: normalize types here; every text field is HTML-escaped (escHtml) when rendered.
@@ -3362,13 +3410,14 @@ function safeText(value) { return String(value ?? ''); }
 function safeId(value) { return safeText(value).replace(/[^a-zA-Z0-9_-]/g,'').slice(0,80) || String(Date.now()); }
 function safeUrl(value) { let s=String(value||'').trim(); if(!s) return ''; if(!/^[a-z][a-z0-9+.-]*:/i.test(s)) s='https://'+s; try { const url=new URL(s); return /^(https?):$/.test(url.protocol) ? url.href : ''; } catch (_) { return ''; } }
 function safeImage(value) { return typeof value==='string' && /^data:image\/[a-z0-9.+-]+;base64,[a-z0-9+\/=\s]+$/i.test(value) ? value : ''; }
-function storedArray(raw, fallback) { try { const value=JSON.parse(raw || ''); return Array.isArray(value) ? value : fallback; } catch (_) { return fallback; } }
+// Nothing stored yet → fallback. Stored but unreadable → stop loading (saving stays blocked) instead of starting empty and overwriting it.
+function storedArray(raw, fallback) { if (raw === null || raw === undefined || raw === '') return fallback; const value=JSON.parse(raw); if (!Array.isArray(value)) throw new Error('保存的数据格式不对 · Stored data is damaged'); return value; }
 function normalizeTrade(value) {
   const t=value && typeof value==='object' ? value : {};
   const textFields=['symbol','direction','sl','pnl','rr','riskAmount','session','entryTime','exitTime','entryDate','timeframe','strategy','entryReason','exitReason','notes','savedAt'];
   const out={...t,id:safeId(t.id),tags:Array.isArray(t.tags)?t.tags.map(safeText).filter(Boolean):safeText(t.tags).split(',').map(s=>s.trim()).filter(Boolean),images:Array.isArray(t.images)?t.images.map(safeImage).filter(Boolean):[],entryImages:Array.isArray(t.entryImages)?t.entryImages.map(safeImage).filter(Boolean):[],exitImages:Array.isArray(t.exitImages)?t.exitImages.map(safeImage).filter(Boolean):[],links:Array.isArray(t.links)?t.links.map(safeUrl).filter(Boolean):[],entryLinks:Array.isArray(t.entryLinks)?t.entryLinks.map(safeUrl).filter(Boolean):[],exitLinks:Array.isArray(t.exitLinks)?t.exitLinks.map(safeUrl).filter(Boolean):[]};
   textFields.forEach(key=>out[key]=safeText(t[key]));
-  out.score=Number.isFinite(Number(t.score)) ? Number(t.score) : undefined;
+  out.score=(t.score===null||t.score===''||t.score===undefined)?undefined:Number.isFinite(Number(t.score)) ? Number(t.score) : undefined;
   if(t.scoreBreakdown && typeof t.scoreBreakdown==='object') out.scoreBreakdown=Object.fromEntries(Object.entries(t.scoreBreakdown).map(([k,v])=>[safeText(k),Math.min(10,Math.max(1,numeric(v)))]));
   return out;
 }
@@ -3383,7 +3432,7 @@ async function load() {
   try {
   await Store.init();
   const defaultRules=[{id:'1',text:'永远遵守止损，不移动止损扩大亏损',done:true},{id:'2',text:'只在高概率区域入场，不追高杀低',done:true},{id:'3',text:'日亏损超过账户2%立即停止交易',done:false},{id:'4',text:'每笔交易前先写出进场理由',done:true},{id:'5',text:'不在重大新闻发布前后30分钟内入场',done:false}];
-  trades=storedArray(await Store.get('tj_trades'),[]); rules=storedArray(await Store.get('tj_rules'),defaultRules); journals=storedArray(await Store.get('tj_journals'),[]); withdrawals=storedArray(await Store.get('tj_withdrawals'),[]); normalizeState();
+  trades=storedArray(await Store.get('tj_trades',true),[]); rules=storedArray(await Store.get('tj_rules',true),defaultRules); journals=storedArray(await Store.get('tj_journals',true),[]); withdrawals=storedArray(await Store.get('tj_withdrawals',true),[]); normalizeState();
   const balance=await Store.get('tj_account_balance'); if(balance!==null)document.getElementById('account-balance-input').value=balance;
   document.getElementById('strategy-notes').value=safeText(await Store.get('tj_strategy_notes'));
   document.getElementById('risk-notes').value=safeText(await Store.get('tj_risk_notes'));
@@ -3417,8 +3466,8 @@ async function exportJSONNow(){ const data={version:'8.0',exportDate:new Date().
 function importJSON(input){const file=input.files[0];if(!file)return;
   return runWithButton(document.getElementById('import-btn'),'读取中 Reading…',()=>new Promise(resolve=>{const reader=new FileReader();
   reader.onerror=()=>{input.value='';showToast('无法读取这个文件 · Could not read the file','error');resolve(false);};
-  reader.onload=async e=>{input.value='';let d,incoming;try{const raw=JSON.parse(e.target.result);d=raw&&typeof raw==='object'?(raw.data||raw):null;if(!d||!Array.isArray(d.trades))throw new Error('invalid');incoming={trades:uniquify(d.trades.map(normalizeTrade)),rules:Array.isArray(d.rules)?uniquify(d.rules.map(normalizeRule)):[],journals:Array.isArray(d.journals)?uniquify(d.journals.map(normalizeJournal)):[],withdrawals:Array.isArray(d.withdrawals)?uniquify(d.withdrawals.map(normalizeWithdrawal)):[]};}catch(_){showToast('备份文件无效，当前数据未改动 · Invalid backup file','error');resolve(false);return;}
-  if(!await confirmDialog({title:'用这个备份替换当前数据？',message:`备份里有 <b>${incoming.trades.length}</b> 笔交易、<b>${incoming.journals.length}</b> 条复盘、<b>${incoming.withdrawals.length}</b> 条出金。<br>当前的 <b>${trades.length}</b> 笔交易会被整体替换，建议先导出一份当前备份。此操作无法撤销 · This cannot be undone.`,confirmText:'替换 Replace'})){resolve(false);return;}
+  reader.onload=async e=>{input.value='';let d,incoming;try{const raw=JSON.parse(e.target.result);d=raw&&typeof raw==='object'?(raw.data||raw):null;if(!d||!Array.isArray(d.trades))throw new Error('invalid');incoming={trades:uniquify(d.trades.map(normalizeTrade)),rules:Array.isArray(d.rules)?uniquify(d.rules.map(normalizeRule)):rules,journals:Array.isArray(d.journals)?uniquify(d.journals.map(normalizeJournal)):journals,withdrawals:Array.isArray(d.withdrawals)?uniquify(d.withdrawals.map(normalizeWithdrawal)):withdrawals};incoming.kept=[['rules','规则'],['journals','复盘'],['withdrawals','出金']].filter(([k])=>!Array.isArray(d[k])).map(([,zh])=>zh);}catch(_){showToast('备份文件无效，当前数据未改动 · Invalid backup file','error');resolve(false);return;}
+  if(!await confirmDialog({title:'用这个备份替换当前数据？',message:`备份里有 <b>${incoming.trades.length}</b> 笔交易、<b>${incoming.journals.length}</b> 条复盘、<b>${incoming.withdrawals.length}</b> 条出金。<br>当前的 <b>${trades.length}</b> 笔交易${incoming.kept.length===3?'':'和'+['规则','复盘','出金'].filter(x=>!incoming.kept.includes(x)).join('、')}会被整体替换${incoming.kept.length?'（备份里没有的'+incoming.kept.join('、')+'会保留）':''}，建议先导出一份当前备份。此操作无法撤销 · This cannot be undone.`,confirmText:'替换 Replace'})){resolve(false);return;}
   trades=incoming.trades;rules=incoming.rules;journals=incoming.journals;withdrawals=incoming.withdrawals;
   // Only overwrite the balance / notes the backup actually contains, and show them on screen right away.
   let ok=true;for(const [key,prop,id] of [['tj_account_balance','accountBalance','account-balance-input'],['tj_strategy_notes','strategyNotes','strategy-notes'],['tj_risk_notes','riskNotes','risk-notes']]){if(d[prop]===undefined)continue;const value=safeText(d[prop]);document.getElementById(id).value=value;try{await Store.set(key,value);}catch(err){ok=false;showSaveError(err);}}
@@ -3428,7 +3477,10 @@ async function clearAll(btn){
   if(!await confirmDialog({title:'清空全部数据？',message:`将永久删除 <b>${trades.length}</b> 笔交易、<b>${journals.length}</b> 条复盘、<b>${rules.length}</b> 条规则、<b>${withdrawals.length}</b> 条出金，以及账户余额和策略说明。<br>建议先在上方导出 JSON 备份。此操作无法撤销 · This cannot be undone.`,confirmText:'清空全部 Clear all',requireText:'清空'}))return;
   await runWithButton(btn,'清空中 Clearing…',async()=>{trades=[];rules=[];journals=[];withdrawals=[];editingJournalId=null;await Store.remove('tj_strategy_notes');await Store.remove('tj_risk_notes');await Store.remove('tj_last_backup');await Store.remove('tj_account_balance');const ok=await saveData();document.getElementById('account-balance-input').value='';document.getElementById('strategy-notes').value='';document.getElementById('risk-notes').value='';renderAll();if(ok)showToast('所有数据已清空 · All data cleared','success');return ok;},'已清空 Cleared');
 }
-function performanceStats(list=getFilteredTrades()){const ordered=[...list].filter(t=>t.pnl!==undefined&&t.pnl!=='').sort((a,b)=>tradeDate(a).localeCompare(tradeDate(b))||String(a.entryTime||'').localeCompare(String(b.entryTime||''))),wins=ordered.filter(t=>numeric(t.pnl)>0),losses=ordered.filter(t=>numeric(t.pnl)<0),pnl=ordered.reduce((s,t)=>s+numeric(t.pnl),0),grossWin=wins.reduce((s,t)=>s+numeric(t.pnl),0),grossLoss=Math.abs(losses.reduce((s,t)=>s+numeric(t.pnl),0)),rValues=ordered.map(getR).filter(v=>v!==null),totalR=rValues.reduce((s,v)=>s+v,0);let equity=0,peak=0,maxDD=0,currentDD=0,rEquity=0,rPeak=0,maxDDR=0,ddStart='',longestDD=0,maxWin=0,maxLoss=0,run=0,runType='',currentRun=0,currentType='';ordered.forEach(t=>{const p=numeric(t.pnl),r=getR(t),date=tradeDate(t);equity+=p;peak=Math.max(peak,equity);currentDD=peak-equity;maxDD=Math.max(maxDD,currentDD);if(currentDD>0){if(!ddStart)ddStart=date;if(ddStart&&date){const days=Math.max(1,Math.round((new Date(date+'T12:00:00')-new Date(ddStart+'T12:00:00'))/86400000)+1);longestDD=Math.max(longestDD,days);}}else ddStart='';if(r!==null){rEquity+=r;rPeak=Math.max(rPeak,rEquity);maxDDR=Math.max(maxDDR,rPeak-rEquity);}const type=p>0?'win':p<0?'loss':'';if(type&&type===runType)run++;else{run=type?1:0;runType=type;}if(type==='win')maxWin=Math.max(maxWin,run);if(type==='loss')maxLoss=Math.max(maxLoss,run);currentRun=run;currentType=runType;});const avgScoreItems=ordered.filter(t=>t.score!==undefined&&Number.isFinite(numeric(t.score)));return {ordered,wins,losses,pnl,grossWin,grossLoss,winRate:ordered.length?wins.length/ordered.length:0,profitFactor:grossLoss?grossWin/grossLoss:(grossWin?'∞':null),expectancy:ordered.length?pnl/ordered.length:null,rValues,totalR,avgR:rValues.length?totalR/rValues.length:null,bestR:rValues.length?Math.max(...rValues):null,worstR:rValues.length?Math.min(...rValues):null,maxDD,currentDD,maxDDR,longestDD,maxWin,maxLoss,currentRun,currentType,avgScore:avgScoreItems.length?avgScoreItems.reduce((s,t)=>s+numeric(t.score),0)/avgScoreItems.length:null};}
+// Calendar days from the date of the last high to a later date (at least 1).
+function ddDays(from,to){ return Math.max(1,Math.round((new Date(to+'T12:00:00')-new Date(from+'T12:00:00'))/86400000)); }
+function byTradeTime(a,b){ return tradeDate(a).localeCompare(tradeDate(b))||String(a.entryTime||'').localeCompare(String(b.entryTime||'')); }
+function performanceStats(list=getFilteredTrades()){const ordered=[...list].filter(t=>t.pnl!==undefined&&t.pnl!=='').sort((a,b)=>tradeDate(a).localeCompare(tradeDate(b))||String(a.entryTime||'').localeCompare(String(b.entryTime||''))),wins=ordered.filter(t=>numeric(t.pnl)>0),losses=ordered.filter(t=>numeric(t.pnl)<0),pnl=ordered.reduce((s,t)=>s+numeric(t.pnl),0),grossWin=wins.reduce((s,t)=>s+numeric(t.pnl),0),grossLoss=Math.abs(losses.reduce((s,t)=>s+numeric(t.pnl),0)),rValues=ordered.map(getR).filter(v=>v!==null),totalR=rValues.reduce((s,v)=>s+v,0);let equity=0,peak=0,maxDD=0,currentDD=0,rEquity=0,rPeak=0,maxDDR=0,ddStart='',inDD=false,longestDD=0,maxWin=0,maxLoss=0,run=0,runType='',currentRun=0,currentType='';ordered.forEach(t=>{const p=numeric(t.pnl),r=getR(t),date=tradeDate(t);equity+=p;if(!ddStart)ddStart=date;if(equity>=peak){if(inDD&&ddStart&&date)longestDD=Math.max(longestDD,ddDays(ddStart,date));inDD=false;peak=equity;if(date)ddStart=date;}else{inDD=true;if(ddStart&&date)longestDD=Math.max(longestDD,ddDays(ddStart,date));}currentDD=peak-equity;maxDD=Math.max(maxDD,currentDD);if(r!==null){rEquity+=r;rPeak=Math.max(rPeak,rEquity);maxDDR=Math.max(maxDDR,rPeak-rEquity);}const type=p>0?'win':p<0?'loss':'';if(type&&type===runType)run++;else{run=type?1:0;runType=type;}if(type==='win')maxWin=Math.max(maxWin,run);if(type==='loss')maxLoss=Math.max(maxLoss,run);currentRun=run;currentType=runType;});if(inDD&&ddStart)longestDD=Math.max(longestDD,ddDays(ddStart,localDateString()));const avgScoreItems=ordered.filter(t=>t.score!==undefined&&Number.isFinite(numeric(t.score)));return {ordered,wins,losses,pnl,grossWin,grossLoss,winRate:ordered.length?wins.length/ordered.length:0,profitFactor:grossLoss?grossWin/grossLoss:(grossWin?'∞':null),expectancy:ordered.length?pnl/ordered.length:null,rValues,totalR,avgR:rValues.length?totalR/rValues.length:null,bestR:rValues.length?Math.max(...rValues):null,worstR:rValues.length?Math.min(...rValues):null,maxDD,currentDD,maxDDR,longestDD,maxWin,maxLoss,currentRun,currentType,avgScore:avgScoreItems.length?avgScoreItems.reduce((s,t)=>s+numeric(t.score),0)/avgScoreItems.length:null};}
 function renderDashChart(){const data=chartDataFrom(getFilteredTrades(),dashChartPeriod),container=document.getElementById('dash-chart-body');if(!data.some(d=>d.count)){container.innerHTML='<div class="empty-sub" style="padding:18px 0;">暂无图表数据 · No chart data</div>';return;}const maxV=Math.max(...data.map(d=>Math.abs(d.pnl)),1);container.innerHTML=`<div style="display:flex;align-items:flex-end;gap:4px;height:90px;overflow-x:auto;padding-bottom:4px;">${data.map(d=>{const h=d.count?Math.max(3,Math.round(Math.abs(d.pnl)/maxV*80)):0;return `<div style="display:flex;flex-direction:column;align-items:center;gap:4px;flex:1 0 28px;"><div style="width:100%;border-radius:3px 3px 0 0;height:${h}px;background:${d.pnl>=0?'var(--up-mark)':'var(--down-mark)'}" title="${d.label}: ${formatPnl(d.pnl)}"></div><div style="font-size:12px;color:var(--text-3);font-family:var(--font-mono);white-space:nowrap;">${d.label}</div></div>`}).join('')}</div><div style="display:flex;gap:16px;margin-top:10px;font-size:12px;font-family:var(--font-mono);color:var(--text-2);"><span style="color:var(--green);">■ 盈利 Profit</span><span style="color:var(--red);">■ 亏损 Loss</span></div>`;}
 function renderCalendar(){const monthNames=['一月','二月','三月','四月','五月','六月','七月','八月','九月','十月','十一月','十二月'],active=getFilteredTrades(),dayMap={};document.getElementById('cal-month-label').textContent=calYear+' · '+monthNames[calMonth]+' '+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][calMonth];active.forEach(t=>{const date=tradeDate(t);if(date.slice(0,7)!==`${calYear}-${String(calMonth+1).padStart(2,'0')}`)return;(dayMap[date]||=[]).push(t);});const firstDay=new Date(calYear,calMonth,1).getDay(),days=new Date(calYear,calMonth+1,0).getDate(),today=localDateString();let html='';for(let i=0;i<firstDay;i++)html+='<div class="cal-day cal-empty"></div>';for(let d=1;d<=days;d++){const date=`${calYear}-${String(calMonth+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`,items=dayMap[date]||[],pnl=items.reduce((s,t)=>s+numeric(t.pnl),0),hasWin=items.some(t=>numeric(t.pnl)>0),hasLoss=items.some(t=>numeric(t.pnl)<0);let cls='cal-day'+(date===today?' cal-today':'');if(items.length)cls+=hasWin&&hasLoss?' cal-mixed':hasWin?' cal-win':hasLoss?' cal-loss':'';html+=`<div class="${cls}" onclick="openCalDay('${date}')" tabindex="${items.length?0:-1}" role="button"><div class="cal-day-num">${d}</div>${items.length?`<div class="cal-day-pnl ${pnl>=0?'pos':'neg'}" title="${formatPnl(pnl)}"><span class="pnl-full">${formatPnl(pnl)}</span><span class="pnl-short">${shortPnl(pnl)}</span></div><div class="cal-day-count">${items.length} 笔</div>`:''}</div>`;}document.getElementById('cal-grid').innerHTML=html;}
 function openCalDay(dateStr){const dayTrades=getFilteredTrades().filter(t=>tradeDate(t)===dateStr);if(!dayTrades.length)return;const d=new Date(dateStr+'T12:00:00'),pnl=dayTrades.reduce((s,t)=>s+numeric(t.pnl),0);document.getElementById('cal-detail-title').textContent=`${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日 — ${dayTrades.length}笔`;document.getElementById('cal-detail-body').innerHTML=`<div style="padding:12px 22px 4px;font-family:var(--font-mono);font-size:14px;" class="${pnl>=0?'pnl-pos':'pnl-neg'}">当日总盈亏 Day P&L：${formatPnl(pnl)}</div>`+dayTrades.map(tradeRowHtml).join('');document.getElementById('cal-detail-overlay').classList.add('open');}
@@ -3550,10 +3602,13 @@ function overlayChanged(el){
   else { const r=el._returnFocus; el._returnFocus=null; if(r&&r.isConnected&&r.offsetParent!==null&&!topDialog()) r.focus({preventScroll:true}); }
 }
 new MutationObserver(muts=>{
+  // One pass per changed container: a list of 2000 rows is one container, not 2000 full rescans.
+  const roots=new Set();
   for(const m of muts){
-    if(m.type==='attributes'){ const t=m.target; if(DIALOG_FOCUS[t.id]) overlayChanged(t); else if(t.matches&&t.matches(A11Y_TOGGLES)) setPressed(t); }
-    else m.addedNodes.forEach(n=>{ if(n.nodeType===1) enhanceA11y(n.parentElement||n); });
+    if(m.type==='attributes'){ const t=m.target; if(DIALOG_FOCUS[t.id]) overlayChanged(t); else if(t.matches&&t.matches(A11Y_TOGGLES)) setPressed(t); if(t.id==='trade-modal'&&t.classList.contains('open')) tradeFormSnap=tradeFormState(); }
+    else m.addedNodes.forEach(n=>{ if(n.nodeType===1) roots.add(n.parentElement||n); });
   }
+  roots.forEach(enhanceA11y);
 }).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['class','style']});
 document.addEventListener('keydown',e=>{
   if(e.key!=='Tab') return;
@@ -3584,7 +3639,7 @@ function snoozeBackup(){ try{ localStorage.setItem('tj_backup_snooze',localDateS
 
 // ===== THEME =====
 function currentTheme(){ return document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'); }
-function toggleTheme(){ const next=currentTheme()==='dark'?'light':'dark'; document.documentElement.dataset.theme=next; try{localStorage.setItem('tj_theme',next);}catch(e){} }
+function toggleTheme(){ const next=currentTheme()==='dark'?'light':'dark'; document.documentElement.dataset.theme=next; setThemeColor(next); try{localStorage.setItem('tj_theme',next);}catch(e){} }
 
 // Redraw the SVG charts at their new width after a resize.
 let chartResizeTimer=null;

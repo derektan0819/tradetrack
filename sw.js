@@ -1,6 +1,9 @@
 // TradeLog service worker: network first so updates show up right away; the cached copy keeps the app opening offline.
-const CACHE = 'tradelog-v1';
-const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
+const CACHE = 'tradelog-v2';
+const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png',
+  'fonts/sora-latin-400-normal.woff2', 'fonts/sora-latin-500-normal.woff2', 'fonts/sora-latin-600-normal.woff2', 'fonts/sora-latin-700-normal.woff2'];
+// On a weak signal the network can hang for a long time: after this many ms, open the saved copy instead.
+const NETWORK_TIMEOUT = 4000;
 
 self.addEventListener('install', event => {
   self.skipWaiting();
@@ -17,12 +20,19 @@ self.addEventListener('activate', event => {
 self.addEventListener('fetch', event => {
   const req = event.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
-  event.respondWith(
-    fetch(req)
-      .then(res => {
-        if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(cache => cache.put(req, copy)); }
-        return res;
-      })
-      .catch(() => caches.match(req).then(hit => hit || caches.match('index.html')))
-  );
+  // The page itself skips the browser's HTTP cache (GitHub Pages keeps it for 10 minutes), so updates appear on the next open.
+  const network = fetch(req, req.mode === 'navigate' ? { cache: 'no-cache' } : undefined)
+    .then(res => {
+      if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(cache => cache.put(req, copy)); }
+      return res;
+    });
+  const fallback = () => caches.match(req).then(hit => hit || caches.match('index.html')).then(r => r || Response.error());
+  event.respondWith(new Promise(resolve => {
+    let done = false;
+    const finish = r => { if (!done) { done = true; resolve(r); } };
+    // Slow network: use the cached copy if there is one, otherwise keep waiting for the network.
+    const timer = setTimeout(() => caches.match(req).then(hit => { if (hit) finish(hit); }), NETWORK_TIMEOUT);
+    network.then(r => { clearTimeout(timer); finish(r); })
+      .catch(() => { clearTimeout(timer); fallback().then(finish); });
+  }));
 });
